@@ -1,8 +1,6 @@
 #include "Shortcut.h"
 #include "GUI.h"
 
-#include <Geode/platform/windows.hpp>
-
 #include "../Common.h"
 #include "../ConstData.h"
 #include "Widgets.h"

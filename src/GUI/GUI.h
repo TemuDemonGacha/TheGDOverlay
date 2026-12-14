@@ -45,6 +45,7 @@ namespace GUI
 	inline DirectoryCombo fontCombo;
 
 	inline cocos2d::CCTexture2D* shadowTexture = nullptr;
+	inline cocos2d::CCTexture2D* launcherTexture = nullptr;
 
 	inline std::function<void()> lateInit;
 

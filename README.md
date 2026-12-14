@@ -9,6 +9,8 @@
 
 Open Source, feature-rich, gui-integrated Geometry Dash mod menu. Currently supports Geometry Dash 2.204.
 
+Android builds target Geometry Dash 2.2074 and use a draggable logo button on the main menu to open a touch-friendly tabbed overlay. Windows-only features such as Discord Rich Presence, desktop recording, and keyboard shortcuts are unavailable on Android.
+
 ![Menu screen](/img/screen.jpg)
 
 ## Standard Installation

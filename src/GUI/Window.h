@@ -30,6 +30,7 @@ namespace GUI
 		void addFlag(ImGuiWindowFlags flag);
 
 		void draw();
+		void drawContents();
 
 		bool visibleInScreen();
 

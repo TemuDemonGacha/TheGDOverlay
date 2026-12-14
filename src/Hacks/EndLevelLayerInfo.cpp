@@ -5,8 +5,6 @@
 #include <Geode/modify/EndLevelLayer.hpp>
 
 #include <Geode/Utils.hpp>
-#include <Geode/platform/windows.hpp>
-
 #include <Geode/Geode.hpp>
 
 #include "../util.hpp"

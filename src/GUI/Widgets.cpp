@@ -7,7 +7,6 @@
 
 #include <imgui_internal.h>
 #include <misc/cpp/imgui_stdlib.h>
-#include <Geode/platform/windows.hpp>
 #include <Geode/Geode.hpp>
 #include <Geode/utils/web.hpp>
 using namespace geode::prelude;

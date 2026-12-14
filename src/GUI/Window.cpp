@@ -96,6 +96,11 @@ void Window::draw()
 		ImGui::End();
 }
 
+void Window::drawContents()
+{
+	windowFunction();
+}
+
 //stole directly from imgui source
 void drawWindowTitleBarContents(ImGuiWindow* window, const ImRect& title_bar_rect, const char* name, bool* p_open)
 {

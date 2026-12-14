@@ -9,13 +9,16 @@
 #include <fstream>
 #include <imgui.h>
 
+#if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-
+#endif
 
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/modify/PlayLayer.hpp>
+#if defined(_WIN32)
 #include <Geode/cocos/platform/third_party/win32/curl/curl.h>
+#endif
 
 #include <Geode/binding/GameManager.hpp>
 
@@ -88,6 +91,7 @@ void Common::loadIcons()
 
 void Common::setPriority()
 {
+#if defined(_WIN32)
 	static int prev_priority = -1;
 	int priority = Settings::get<int>("general/priority", 2);
 
@@ -114,6 +118,7 @@ void Common::setPriority()
 
 		prev_priority = priority;
 	}
+#endif
 }
 
 float Common::getTPS()

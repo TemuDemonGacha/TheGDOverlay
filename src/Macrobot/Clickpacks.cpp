@@ -5,7 +5,6 @@
 #include "../GUI/DirectoryCombo.h"
 #include "../Settings.hpp"
 #include "../FsCompat.hpp"
-#include <portable-file-dialogs.h>
 #include <filesystem>
 #include <algorithm>
 #include <cctype>

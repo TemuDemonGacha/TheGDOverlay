@@ -14,7 +14,9 @@ using namespace geode::prelude;
 #include <fstream>
 
 #include "Common.h"
+#if !defined(__ANDROID__)
 #include "DiscordRPCManager/DiscordRPCManager.h"
+#endif
 #include "GUI/GUI.h"
 #include "Hacks/Labels.h"
 #include "Hacks/StartposSwitcher.h"
@@ -71,7 +73,9 @@ void init()
 	});
 
 	initStep("JsonPatches::init", [] { JsonPatches::init(); });
+#if !defined(__ANDROID__)
 	initStep("DiscordRPCManager::init", [] { DiscordRPCManager::init(); });
+#endif
 	initStep("Macrobot::getMacros", [] { Macrobot::getMacros(); });
 	initStep("Clickpacks::init", [] { Clickpacks::init(); });
 	initStep("Common::updateCheating", [] { Common::updateCheating(); });
@@ -186,6 +190,7 @@ void initGUI()
 
 		GUI::tooltip("Makes game music adapt based on speedhack");
 
+#if !defined(__ANDROID__)
 		int priority = Settings::get<int>("general/priority", 2);
 		if (GUI::combo("Thread Priority", &priority, priorities, 5))
 		{
@@ -194,6 +199,7 @@ void initGUI()
 		}
 
 		GUI::tooltip("Changes the priority of the game over other processes.");
+#endif
 	});
 	generalWindow.position = {50, 50};
 	generalWindow.size.y = 250;
@@ -210,6 +216,7 @@ void initGUI()
 	GUI::addWindow(creatorWindow);
 
 	GUI::Window globalWindow("Global", [] {
+#if !defined(__ANDROID__)
 		if (GUI::checkbox("Discord RPC", "general/discordrpc/enabled"))
 			DiscordRPCManager::updateState();
 
@@ -221,6 +228,7 @@ void initGUI()
 			},
 			ImGuiWindowFlags_AlwaysAutoResize
 		);
+#endif
 
 
 		JsonPatches::drawFromPatches(JsonPatches::global);
@@ -548,9 +556,11 @@ void initGUI()
 
 		GUI::tooltip("Changes the color of the window titlebar");
 
+#if !defined(__ANDROID__)
 		int togglekey = Settings::get<int>("menu/togglekey", ImGuiKey_Tab);
 		if (GUI::hotkey("Toggle Menu", &togglekey))
 			Mod::get()->setSavedValue<int>("menu/togglekey", togglekey);
+#endif
 
 		if(GUI::styleCombo.draw())
 		{
@@ -564,14 +574,18 @@ void initGUI()
 		if(GUI::shouldRender())
 			ImGui::InputText("Search", &GUI::searchBar);
 
+	#if !defined(__ANDROID__)
 		if (GUI::button("Open Resources Folder"))
 			ShellExecute(0, NULL, string::wideToUtf8(toFs(Mod::get()->getResourcesDir()).wstring()).c_str(), NULL, NULL, SW_SHOW);
 		if (GUI::button("Open Save Folder"))
 			ShellExecute(0, NULL, string::wideToUtf8(toFs(Mod::get()->getSaveDir()).wstring()).c_str(), NULL, NULL, SW_SHOW);
+	#endif
 		if (GUI::button("Reset Windows"))
 			GUI::resetDefault();
+#if !defined(__ANDROID__)
 		if(GUI::button("Show Style Editor"))
 			GUI::windowReferences["Style Editor"]->enabled = true;
+#endif
 	});
 	menuSettings.position = {1050, 250};
 	menuSettings.size.y = 300;
@@ -627,20 +641,24 @@ void initGUI()
 	macrobot.size.y = 260;
 	GUI::addWindow(macrobot);
 
+#if !defined(__ANDROID__)
 	GUI::Window shortcuts("Shortcuts", GUI::Shortcut::drawWindow);
 	shortcuts.position = {1550, 50};
 	shortcuts.size.y = 400;
 	GUI::addWindow(shortcuts);
+#endif
 
 	GUI::Window labels("Labels", Labels::drawWindow);
 	labels.position = {1300, 300};
 	labels.size.y = 180;
 	GUI::addWindow(labels);
 
+#if !defined(__ANDROID__)
 	GUI::Window recorder("Recorder", Record::drawWindow);
 	recorder.position = {800, 280};
 	recorder.size.y = 450;
 	GUI::addWindow(recorder);
+#endif
 
 	GUI::Window smartClickAssist("Smart Click Assist", SmartClickAssist::drawWindow);
 	smartClickAssist.position = {800, 750};

@@ -9,6 +9,8 @@
 
 #include <fstream>
 #include <sstream>
+#include <algorithm>
+#include <cstdint>
 
 #include <imgui-cocos.hpp>
 #include "ConstData.h"
@@ -20,6 +22,7 @@
 
 using namespace geode::prelude;
 
+#if !defined(__ANDROID__)
 class $modify(CCKeyboardDispatcher)
 {
 	bool dispatchKeyboardMSG(enumKeyCodes key, bool down, bool arr, double time)
@@ -64,6 +67,7 @@ class $modify(CCKeyboardDispatcher)
 		return CCKeyboardDispatcher::dispatchKeyboardMSG(key, down, arr, time);
 	}
 };
+#endif
 
 class $modify(MenuLayer)
 {
@@ -127,7 +131,11 @@ void GUI::setJsonSize(const std::string& name, ImVec2 size)
 void GUI::init()
 {
 	hasLateInit = false;
+#if defined(__ANDROID__)
+	uiSizeFactor = std::clamp(CCDirector::sharedDirector()->getOpenGLView()->getFrameSize().width / 900.f, 1.f, 1.5f);
+#else
 	uiSizeFactor = CCDirector::sharedDirector()->getOpenGLView()->getFrameSize().width / 1920.0f;
+#endif
 	Blur::compiled = false;
 	
 	windowPositions = json::object();
@@ -158,6 +166,7 @@ void GUI::init()
 
 	shortcuts.clear();
 	shadowTexture = cocos2d::CCTextureCache::get()->addImage(string::wideToUtf8((resDir / "shadow.png").wstring()).c_str(), true);
+	launcherTexture = cocos2d::CCTextureCache::get()->addImage(string::wideToUtf8((resDir / "logo.png").wstring()).c_str(), true);
 	load();
 }
 
@@ -168,8 +177,69 @@ void GUI::setLateInit(const std::function<void()>& func)
 
 void GUI::draw()
 {
+#if defined(__ANDROID__)
+	uiSizeFactor = std::clamp(ImGui::GetIO().DisplaySize.x / 900.f, 1.f, 1.5f);
+#else
 	uiSizeFactor = CCDirector::sharedDirector()->getOpenGLView()->getFrameSize().width / 1920.0f;
+#endif
 	uiSizeFactor *= Settings::get<float>("menu/ui_scale", 1.f);
+
+#if defined(__ANDROID__)
+	if (MenuLayer::get() && !PlayLayer::get())
+	{
+		static ImVec2 launcherPosition(-1.f, -1.f);
+		static bool positionLoaded = false;
+		const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+		const ImVec2 buttonSize(56.f * uiSizeFactor, 56.f * uiSizeFactor);
+		const float margin = 14.f * uiSizeFactor;
+		if (!positionLoaded)
+		{
+			const float savedX = Settings::get<float>("mobile/launcher/x", -1.f);
+			const float savedY = Settings::get<float>("mobile/launcher/y", -1.f);
+			launcherPosition.x = savedX >= 0.f && savedX <= 1.f ? savedX * displaySize.x : displaySize.x - buttonSize.x - margin;
+			launcherPosition.y = savedY >= 0.f && savedY <= 1.f ? savedY * displaySize.y : displaySize.y * 0.5f;
+			positionLoaded = true;
+		}
+
+		launcherPosition.x = std::clamp(launcherPosition.x, margin, std::max(margin, displaySize.x - buttonSize.x - margin));
+		launcherPosition.y = std::clamp(launcherPosition.y, margin, std::max(margin, displaySize.y - buttonSize.y - margin));
+		ImGui::SetNextWindowPos(launcherPosition, ImGuiCond_Always);
+		ImGui::SetNextWindowSize(buttonSize, ImGuiCond_Always);
+		ImGui::Begin("##GDOverlayLauncher", nullptr,
+			ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground |
+			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+			ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav);
+
+		ImGui::SetCursorPos(ImVec2(0.f, 0.f));
+		bool clicked = false;
+		if (launcherTexture)
+		{
+			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.f, 2.f));
+			clicked = ImGui::ImageButton("##GDOverlayLauncherButton",
+				reinterpret_cast<ImTextureID>(static_cast<intptr_t>(launcherTexture->getName())),
+				ImVec2(buttonSize.x - 4.f, buttonSize.y - 4.f));
+			ImGui::PopStyleVar();
+		}
+		else
+		{
+			clicked = ImGui::Button("GD", ImVec2(buttonSize.x - 4.f, buttonSize.y - 4.f));
+		}
+
+		if (ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left, 3.f))
+		{
+			const ImVec2 delta = ImGui::GetIO().MouseDelta;
+			launcherPosition.x += delta.x;
+			launcherPosition.y += delta.y;
+			Mod::get()->setSavedValue<float>("mobile/launcher/x", launcherPosition.x / displaySize.x);
+			Mod::get()->setSavedValue<float>("mobile/launcher/y", launcherPosition.y / displaySize.y);
+			clicked = false;
+		}
+		if (clicked)
+			GUI::toggle();
+
+		ImGui::End();
+	}
+#endif
 
 	if (!isVisible && !shortcutLoop)
 		return;
@@ -181,11 +251,43 @@ void GUI::draw()
 	for (WindowAction* ac : windowActions)
 		ac->step(ImGui::GetIO().DeltaTime);
 
+#if defined(__ANDROID__)
+	const ImVec2 displaySize = ImGui::GetIO().DisplaySize;
+	ImGui::SetNextWindowSize(ImVec2(displaySize.x * 0.88f, displaySize.y * 0.82f), ImGuiCond_Always);
+	ImGui::SetNextWindowPos(ImVec2(displaySize.x * 0.06f, displaySize.y * 0.09f), ImGuiCond_Always);
+	ImGui::SetNextWindowBgAlpha(Settings::get<float>("menu/window/opacity", 0.98f));
+	if (ImGui::Begin("GD Mega Overlay##Mobile", nullptr,
+		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+		ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings))
+	{
+		if (ImGui::Button("Close"))
+			GUI::toggle();
+		ImGui::SameLine();
+		ImGui::TextUnformatted("GD Mega Overlay");
+
+		if (ImGui::BeginTabBar("##MobileOverlayTabs", ImGuiTabBarFlags_FittingPolicyScroll))
+		{
+			for (Window& w : windows)
+			{
+				if (!w.enabled || w.name == "Style Editor")
+					continue;
+				if (ImGui::BeginTabItem(w.name.c_str()))
+				{
+					w.drawContents();
+					ImGui::EndTabItem();
+				}
+			}
+			ImGui::EndTabBar();
+		}
+	}
+	ImGui::End();
+#else
 	for (Window& w : windows)
 	{
 		if(w.enabled)
 			w.draw();
 	}
+#endif
 
 	float transitionDuration = Settings::get<float>("menu/transition_duration", 0.35f);
 
@@ -206,7 +308,9 @@ void GUI::toggle()
 	isVisible = true;
 	toggled = !toggled;
 																											//isPaused
+#if !defined(__ANDROID__)
 	cocos2d::CCEGLView::sharedOpenGLView()->showCursor(toggled || !PlayLayer::get() || (PlayLayer::get() && PlayLayer::get()->m_isPaused) || (PlayLayer::get() && PlayLayer::get()->getChildByID("EndLevelLayer")));
+#endif
 
 	// 🔥🔥🔥🔥
 	hideTimer = toggled ? -FLT_MAX : 0;

@@ -1,7 +1,8 @@
 {
 	"geode": "6.1.0",
 	"gd": {
-		"win": "2.2091"
+		"win": "2.2091",
+		"android": "2.2074"
 	},
 	"version": "v2.11.2",
 	"id": "maxnu.gd_mega_overlay",
@@ -13,6 +14,7 @@
 	},
 	"resources": {
 		"files": [
+			"logo.png",
 			"res/hacks/*.json",
 			"res/Style.style",
 			"res/Roboto-Regular.ttf",

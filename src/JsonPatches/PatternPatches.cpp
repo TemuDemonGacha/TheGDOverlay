@@ -14,10 +14,13 @@
 #include <sstream>
 
 #include <Geode/Geode.hpp>
+#if !defined(__ANDROID__)
 #include <windows.h>
+#endif
 
 using namespace geode::prelude;
 
+#if !defined(__ANDROID__)
 namespace
 {
 	struct Pattern
@@ -166,9 +169,11 @@ namespace
 		return nullptr;
 	}
 }
+#endif
 
 void JsonPatches::loadPatternPatches()
 {
+#if !defined(__ANDROID__)
 	auto path = toFs(Mod::get()->getResourcesDir() / "patterns.json");
 
 	std::ifstream file(path);
@@ -276,4 +281,5 @@ void JsonPatches::loadPatternPatches()
 
 		togglePatch(*group, name);
 	}
+#endif
 }
